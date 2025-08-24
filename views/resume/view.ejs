@@ -1,0 +1,41 @@
+<%- include('../layouts/main', { 
+    title: 'My Resumes - Resume Tracker',
+    body: `
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="fw-bold">My Resumes</h1>
+    <a href="/resume/upload" class="btn btn-primary"><i class="fas fa-upload me-1"></i>Upload New</a>
+  </div>
+
+  ${resumes && resumes.length ? `
+  <div class="row g-4">
+    ${resumes.map(r => `
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <h5 class="card-title mb-1">${r.originalName}</h5>
+                <small class="text-muted">Uploaded: ${new Date(r.uploadDate).toLocaleDateString()}</small>
+              </div>
+              <span class="badge bg-secondary">${r.filename}</span>
+            </div>
+            <details>
+              <summary class="mb-2">Preview extracted text</summary>
+              <pre class="bg-light p-3 rounded" style="white-space: pre-wrap; max-height: 240px; overflow:auto;">${(r.extractedText||'').slice(0,4000)}</pre>
+            </details>
+          </div>
+        </div>
+      </div>
+    `).join('')}
+  </div>` : `
+  <div class="text-center py-5">
+    <i class="fas fa-file-alt fa-4x text-muted mb-4"></i>
+    <h3 class="text-muted mb-3">No resumes uploaded</h3>
+    <a href="/resume/upload" class="btn btn-primary btn-lg">
+      <i class="fas fa-upload me-2"></i>Upload your resume
+    </a>
+  </div>`}
+</div>
+`}) %>
+

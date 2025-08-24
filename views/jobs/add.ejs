@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Job Application - Resume Tracker</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <% if (typeof user !== 'undefined' && user) { %>
+    <%- include('../partials/navbar') %>
+  <% } %>
+  <main class="content-with-navbar">
+    <div class="container py-4">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-success text-white">
+              <h4 class="mb-0">
+                <i class="fas fa-plus me-2"></i>Add Job Application
+              </h4>
+            </div>
+            <div class="card-body p-4">
+              <% if (error) { %>
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                  <i class="fas fa-exclamation-circle me-2"></i><%= error %>
+                  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+              <% } %>
+
+              <% if (success) { %>
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                  <i class="fas fa-check-circle me-2"></i><%= success %>
+                  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <% if (typeof analysis !== 'undefined') { %>
+                  <div class="card border-info mb-3">
+                    <div class="card-header bg-info text-white">
+                      <h6 class="mb-0">AI Analysis Results</h6>
+                    </div>
+                    <div class="card-body">
+                      <div class="mb-3">
+                        <label class="form-label">Match Score</label>
+                        <% const aScore = analysis.matchScore || 0; %>
+                        <div class="progress mb-2">
+                          <div class="progress-bar bg-<%= aScore >= 80 ? 'success' : aScore >= 60 ? 'warning' : 'danger' %>" style="width:0%" data-width="<%= aScore %>"></div>
+                        </div>
+                        <small class="text-muted"><%= aScore %>% match with job requirements</small>
+                      </div>
+
+                      <% if (analysis.missingKeywords && analysis.missingKeywords.length) { %>
+                        <div class="mb-3">
+                          <label class="form-label">Missing Keywords</label>
+                          <div class="d-flex flex-wrap gap-1">
+                            <% analysis.missingKeywords.forEach(function(keyword){ %>
+                              <span class="badge bg-warning"><%= keyword %></span>
+                            <% }) %>
+                          </div>
+                        </div>
+                      <% } %>
+
+                      <% if (analysis.suggestions && analysis.suggestions.length) { %>
+                        <div class="mb-0">
+                          <label class="form-label">Suggestions</label>
+                          <ul class="list-unstyled">
+                            <% analysis.suggestions.forEach(function(suggestion){ %>
+                              <li class="mb-1"><i class="fas fa-lightbulb text-warning me-2"></i><%= suggestion %></li>
+                            <% }) %>
+                          </ul>
+                        </div>
+                      <% } %>
+                    </div>
+                  </div>
+                <% } %>
+              <% } %>
+
+              <form method="POST" action="/jobs/add">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label for="companyName" class="form-label">Company Name *</label>
+                    <input type="text" class="form-control" id="companyName" name="companyName" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="jobTitle" class="form-label">Job Title *</label>
+                    <input type="text" class="form-control" id="jobTitle" name="jobTitle" required>
+                  </div>
+                  <div class="col-12">
+                    <label for="resumeId" class="form-label">Select Resume</label>
+                    <select id="resumeId" name="resumeId" class="form-select" <%= (!resumes || resumes.length === 0) ? 'disabled' : '' %>>
+                      <% if (resumes && resumes.length) { %>
+                        <% resumes.forEach(function(r){ %>
+                          <option value="<%= r._id %>" <%= (selectedResumeId && String(selectedResumeId) === String(r._id)) ? 'selected' : '' %>><%= r.originalName %> - <%= new Date(r.uploadDate).toLocaleDateString() %></option>
+                        <% }) %>
+                      <% } else { %>
+                        <option>No resumes uploaded</option>
+                      <% } %>
+                    </select>
+                    <div class="form-text">Choose which resume to compare with the job description</div>
+                  </div>
+                  <div class="col-12">
+                    <label for="jobDescription" class="form-label">Job Description *</label>
+                    <textarea class="form-control" id="jobDescription" name="jobDescription" rows="8" placeholder="Paste the complete job description here..." required></textarea>
+                    <div class="form-text">
+                      <i class="fas fa-info-circle me-1"></i>
+                      Include the full job description for better AI analysis
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="followUpDate" class="form-label">Follow-up Date</label>
+                    <input type="date" class="form-control" id="followUpDate" name="followUpDate">
+                    <div class="form-text">Optional: Set a reminder date</div>
+                  </div>
+                  <div class="col-12">
+                    <label for="notes" class="form-label">Notes</label>
+                    <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Any additional notes about this application..."></textarea>
+                  </div>
+                </div>
+                <div class="d-grid gap-2 mt-4">
+                  <button type="submit" class="btn btn-success btn-lg">
+                    <i class="fas fa-robot me-2"></i>Add Job & Analyze with AI
+                  </button>
+                  <a href="/dashboard" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                  </a>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Resume Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/css/style.css?v=2" rel="stylesheet">
+    <script src="/js/main.js" defer></script>
+    <style>.content-with-navbar{padding-top:70px}</style>
+    <% if (typeof user !== 'undefined' && user) { %>
+      <%- include('../partials/navbar') %>
+    <% } %>
+</head>
+<body class="content-with-navbar dashboard-page">
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold">Dashboard</h1>
+        <div class="d-flex gap-2">
+            <a href="/resume/upload" class="btn btn-primary">
+                <i class="fas fa-upload me-1"></i>Upload Resume
+            </a>
+            <a href="/jobs/add" class="btn btn-success">
+                <i class="fas fa-plus me-1"></i>Add Job
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="stat-card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon">
+                            <i class="fas fa-briefcase fa-2x"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h3 class="mb-0"><%= stats.totalApplications %></h3>
+                            <p class="mb-0 opacity-75">Total Applications</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon">
+                            <i class="fas fa-users fa-2x"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h3 class="mb-0"><%= stats.interviews %></h3>
+                            <p class="mb-0 opacity-75">Interviews</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon">
+                            <i class="fas fa-trophy fa-2x"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h3 class="mb-0"><%= stats.offers %></h3>
+                            <p class="mb-0 opacity-75">Offers</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line fa-2x"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h3 class="mb-0"><%= stats.averageMatchScore %>%</h3>
+                            <p class="mb-0 opacity-75">Avg Match Score</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm glass-card">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2 text-primary"></i>Recent Applications
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <% if (recentJobs.length > 0) { %>
+                        <% recentJobs.forEach(function(job){ %>
+                            <div class="job-item d-flex align-items-center justify-content-between mb-3 p-3 rounded bg-light">
+                                <div>
+                                    <h6 class="mb-1"><%= job.jobTitle %></h6>
+                                    <p class="text-muted mb-1"><%= job.companyName %></p>
+                                    <small class="text-muted">Applied: <%= new Date(job.applicationDate).toLocaleDateString() %></small>
+                                </div>
+                                <div class="text-end">
+                                    <% const color = job.status === 'Applied' ? 'primary' : job.status === 'Interview' ? 'info' : job.status === 'Offer' ? 'success' : job.status === 'Rejected' ? 'danger' : 'secondary'; %>
+                                    <span class="badge bg-<%= color %> mb-1"><%= job.status %></span><br>
+                                    <small class="text-muted"><%= job.matchScore || 0 %>% match</small>
+                                </div>
+                            </div>
+                        <% }) %>
+                    <% } else { %>
+                        <p class="text-muted text-center py-4">No applications yet. <a href="/jobs/add">Add your first job application</a></p>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm glass-card">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bell me-2 text-warning"></i>Follow-ups Due
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <% if (followUpDue.length > 0) { %>
+                        <% followUpDue.forEach(function(job){ %>
+                            <div class="alert alert-warning d-flex align-items-center mb-2">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <div>
+                                    <strong><%= job.jobTitle %></strong><br>
+                                    <small><%= job.companyName %></small>
+                                </div>
+                            </div>
+                        <% }) %>
+                    <% } else { %>
+                        <p class="text-muted text-center py-3">No follow-ups due</p>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm glass-card">
+                <div class="card-header bg-white border-bottom d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0"><i class="fas fa-chart-pie me-2 text-secondary"></i>Status Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="statusChart" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm glass-card">
+                <div class="card-header bg-white border-bottom d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0"><i class="fas fa-chart-line me-2 text-secondary"></i>Applications per Month</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="monthlyChart" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-12">
+            <div class="card border-0 shadow-sm glass-card">
+                <div class="card-header bg-white border-bottom d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2 text-secondary"></i>Match Score Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="scoreChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  // Chart data from server
+  const chartData = JSON.parse('<%- JSON.stringify(chartData || { status: { labels: [], counts: [] }, monthly: { labels: [], counts: [] }, scoreBins: { labels: [], counts: [] } }) %>');
+</script>
+<script>
+  (function(){
+    const data = chartData;
+
+    // Utility palette
+    const palette = ['#0d6efd','#0dcaf0','#198754','#dc3545','#6c757d','#ffc107','#6610f2'];
+
+    // Status pie/doughnut chart
+    const statusCtx = document.getElementById('statusChart');
+    if (statusCtx && data.status.labels.length) {
+      new Chart(statusCtx, {
+        type: 'doughnut',
+        data: {
+          labels: data.status.labels,
+          datasets: [{
+            data: data.status.counts,
+            backgroundColor: [palette[0], palette[1], palette[2], palette[3]],
+            borderWidth: 0
+          }]
+        },
+        options: { plugins: { legend: { position: 'bottom' } } }
+      });
+    }
+
+    // Monthly line chart
+    const monthlyCtx = document.getElementById('monthlyChart');
+    if (monthlyCtx && data.monthly.labels.length) {
+      new Chart(monthlyCtx, {
+        type: 'line',
+        data: {
+          labels: data.monthly.labels,
+          datasets: [{
+            label: 'Applications',
+            data: data.monthly.counts,
+            borderColor: palette[0],
+            backgroundColor: 'rgba(13,110,253,0.1)',
+            tension: 0.25,
+            fill: true,
+            pointRadius: 3
+          }]
+        },
+        options: { scales: { y: { beginAtZero: true, precision: 0 } } }
+      });
+    }
+
+    // Match score distribution bar chart
+    const scoreCtx = document.getElementById('scoreChart');
+    if (scoreCtx && data.scoreBins.labels.length) {
+      new Chart(scoreCtx, {
+        type: 'bar',
+        data: {
+          labels: data.scoreBins.labels,
+          datasets: [{
+            label: 'Applications',
+            data: data.scoreBins.counts,
+            backgroundColor: palette[2]
+          }]
+        },
+        options: {
+          scales: { y: { beginAtZero: true, precision: 0 } },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+  })();
+</script>
+</body>
+</html>

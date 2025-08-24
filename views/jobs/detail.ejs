@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Application Details - Resume Tracker</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <% if (typeof user !== 'undefined' && user) { %>
+    <%- include('../partials/navbar') %>
+  <% } %>
+  <main class="content-with-navbar">
+    <div class="container py-4">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+              <h4 class="mb-0">
+                <i class="fas fa-briefcase me-2"></i><%= job.jobTitle %>
+                <small class="text-muted">@ <%= job.companyName %></small>
+              </h4>
+            </div>
+            <div class="card-body">
+              <div class="mb-3 d-flex justify-content-between align-items-center">
+                <div>
+                  <% const statusColor = (job.status === 'Applied' ? 'primary' : job.status === 'Interview' ? 'info' : job.status === 'Offer' ? 'success' : job.status === 'Rejected' ? 'danger' : 'secondary'); %>
+                  <span class="badge bg-<%= statusColor %>"><%= job.status %></span>
+                </div>
+                <div class="text-end">
+                  <small class="text-muted d-block">
+                    Applied: <%= new Date(job.applicationDate).toLocaleDateString() %>
+                  </small>
+                  <% if (job.followUpDate) { %>
+                    <small class="text-warning d-block">
+                      <i class="fas fa-bell me-1"></i>Follow-up: <%= new Date(job.followUpDate).toLocaleDateString() %>
+                    </small>
+                  <% } %>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label">Match Score</label>
+                <div class="progress" style="height: 8px;">
+                  <% const score = job.matchScore || 0; %>
+                  <% const scoreColor = score >= 80 ? 'success' : score >= 60 ? 'warning' : 'danger'; %>
+                  <div class="progress-bar bg-<%= scoreColor %>" style="width: 0%;" data-width="<%= score %>"></div>
+                </div>
+                <small class="text-muted"><%= score %>%</small>
+              </div>
+
+              <% if (job.missingKeywords && job.missingKeywords.length) { %>
+                <div class="mb-4">
+                  <label class="form-label">Missing Keywords</label>
+                  <div class="d-flex flex-wrap gap-1">
+                    <% job.missingKeywords.forEach(function(k){ %>
+                      <span class="badge bg-warning"><%= k %></span>
+                    <% }) %>
+                  </div>
+                </div>
+              <% } %>
+
+              <% if (job.suggestions && job.suggestions.length) { %>
+                <div class="mb-4">
+                  <label class="form-label">Suggestions</label>
+                  <ul class="mb-0">
+                    <% job.suggestions.forEach(function(s){ %>
+                      <li><%= s %></li>
+                    <% }) %>
+                  </ul>
+                </div>
+              <% } %>
+
+              <div class="mb-4">
+                <label class="form-label">Job Description</label>
+                <pre class="bg-light p-3 rounded" style="white-space: pre-wrap;"><%= job.jobDescription %></pre>
+              </div>
+
+              <% if (job.notes && job.notes.trim()) { %>
+                <div class="mb-4">
+                  <label class="form-label">Notes</label>
+                  <div class="bg-light p-3 rounded">
+                    <%= job.notes %>
+                  </div>
+                </div>
+              <% } %>
+
+              <div class="d-flex gap-2 mb-3">
+                <form method="POST" action="/jobs/<%= job._id %>/status" class="d-flex gap-2">
+                  <select name="status" class="form-select" required>
+                    <% ['Applied','Interview','Offer','Rejected'].forEach(function(s){ %>
+                      <option value="<%= s %>" <%= job.status === s ? 'selected' : '' %>><%= s %></option>
+                    <% }) %>
+                  </select>
+                  <button type="submit" class="btn btn-primary">Update Status</button>
+                </form>
+              </div>
+
+              <div class="d-flex gap-2">
+                <a href="/jobs/<%= job._id %>/edit" class="btn btn-warning">
+                  <i class="fas fa-edit me-1"></i>Edit Application
+                </a>
+                <a href="/jobs" class="btn btn-outline-secondary">
+                  <i class="fas fa-arrow-left me-1"></i>Back to List
+                </a>
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                  <i class="fas fa-trash me-1"></i>Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="deleteModalLabel">Confirm Delete</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>Are you sure you want to delete this job application?</p>
+          <p class="text-muted mb-0">
+            <strong><%= job.jobTitle %></strong> at <strong><%= job.companyName %></strong>
+          </p>
+          <p class="text-danger small mt-2">This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <form method="POST" action="/jobs/<%= job._id %>/delete" class="d-inline">
+            <button type="submit" class="btn btn-danger">
+              <i class="fas fa-trash me-1"></i>Delete Application
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>
